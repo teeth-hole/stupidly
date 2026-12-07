@@ -6,8 +6,10 @@ import { SocialLoginButton } from "../components/SocialLoginButton";
 import { useAuth } from "../hooks/useAuth";
 
 export function LoginLayout() {
-  const { session, login, logout } = useAuth();
-  const callbackFailed = useSearchParams().has("error");
+  const params = useSearchParams();
+  const redirectTo = params.get("next") === "admin" ? "/admin" : "/login";
+  const { session, login, logout } = useAuth(redirectTo);
+  const callbackFailed = params.has("error");
 
   if (session.isPending) {
     return <p role="status">로그인 상태 확인 중…</p>;

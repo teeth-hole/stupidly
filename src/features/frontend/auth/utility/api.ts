@@ -12,8 +12,8 @@ export async function getSession(signal: AbortSignal): Promise<Session | null> {
   return response.json();
 }
 
-export function startSocialLogin(provider: SocialProvider) {
-  return signIn(provider, { redirectTo: "/login" });
+export function startSocialLogin(provider: SocialProvider, redirectTo: "/login" | "/admin") {
+  return signIn(provider, { redirectTo });
 }
 
 export function endSession() {
