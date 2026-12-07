@@ -2,6 +2,31 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+### Local MySQL
+
+Start Docker Desktop and copy `.env.example` to `.env` if you do not already have one. Set distinct local passwords and use the same app password in `MYSQL_PASSWORD` and `DATABASE_URL`. URL-encode any reserved characters in the URL password.
+
+```powershell
+docker compose up -d --wait mysql
+```
+
+The Windows app can reach the `stupidly` database at `127.0.0.1:3306`. Run `docker compose stop mysql` to stop it. The `mysql_data` volume retains the database across container recreation. MySQL uses the environment variables to create accounts when it initializes an empty volume. For an existing volume, change passwords in MySQL before updating `.env`.
+
+### Next.js
+
+After installing dependencies with `npm.cmd ci` and starting MySQL, apply the development migrations and generate Prisma Client:
+
+```powershell
+npm.cmd run db:migrate
+npm.cmd run db:generate
+```
+
+After editing `prisma/schema.prisma`, use `npm.cmd run db:migrate -- --name <description>` to create a migration, then run `npm.cmd run db:generate` to refresh Prisma Client. Prisma uses `SHADOW_DATABASE_URL` for development migrations. Set it to `stupidly_shadow` as shown in `.env.example` and use the app password in both database URLs. If your MySQL volume predates the shadow database setup, initialize it once:
+
+```powershell
+Get-Content -Raw prisma/mysql/init-shadow.sql | docker compose exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot'
+```
+
 First, run the development server:
 
 ```bash
