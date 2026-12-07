@@ -4,6 +4,7 @@ import NextAuth, { customFetch } from "next-auth";
 import Kakao from "next-auth/providers/kakao";
 import Naver from "next-auth/providers/naver";
 import { getAuthAdapter } from "./auth.repository";
+import { localAdminEnabled, localAdminProvider } from "./local-admin";
 
 declare module "next-auth" {
   interface Session {
@@ -52,7 +53,7 @@ function naverProvider(state: string | null | undefined) {
 
 export const { handlers, auth } = NextAuth((request) => ({
   adapter: getAuthAdapter(),
-  session: { strategy: "database" },
+  session: { strategy: localAdminEnabled ? "jwt" : "database" },
   pages: { signIn: "/login", error: "/login" },
   providers: [
     Kakao({
@@ -61,11 +62,17 @@ export const { handlers, auth } = NextAuth((request) => ({
       account: () => ({}),
     }),
     naverProvider(request?.nextUrl.searchParams.get("state")),
+    ...(localAdminEnabled ? [localAdminProvider] : []),
   ],
   callbacks: {
-    session: ({ session, user }) => ({
-      expires: session.expires,
-      user: { id: user.id, name: user.name ?? null },
-    }),
+    session: ({ session, user, token }) => {
+      const id = user?.id ?? token?.sub;
+      if (!id) throw new Error("Session is missing a user ID.");
+
+      return {
+        expires: session.expires,
+        user: { id, name: user?.name ?? token?.name ?? null },
+      };
+    },
   },
 }));

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { AdminAccessNotice } from "@/features/admin/dashboard/components/AdminAccessNotice";
 import { AdminDashboardLayout } from "@/features/admin/dashboard/screens/Layout";
 import { getAdminAccess } from "@/server/admin/dashboard.service";
+import { localAdminEnabled } from "@/server/auth/local-admin";
 
 export const metadata: Metadata = {
   title: "관리자 · Stupidly",
@@ -16,11 +17,11 @@ async function ProtectedAdminDashboard() {
   await connection();
   const access = await getAdminAccess();
   if (access.status === "unauthenticated") {
-    redirect("/login?next=admin");
+    redirect(localAdminEnabled ? "/admin/login" : "/login?next=admin");
   }
 
   if (access.status === "forbidden") {
-    return <AdminAccessNotice loginHref="/login?next=admin" />;
+    return <AdminAccessNotice loginHref={localAdminEnabled ? "/admin/login" : "/login?next=admin"} />;
   }
 
   const sidebarOpen = (await cookies()).get("sidebar_state")?.value !== "false";
