@@ -41,6 +41,10 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Social login
+
+Set `AUTH_SECRET` and the Kakao and Naver credentials shown in `.env.example`, then open `/login`. Register the local callback URLs `http://localhost:3000/api/auth/callback/kakao` and `http://localhost:3000/api/auth/callback/naver` in the corresponding provider consoles. Auth.js uses its standard `/api/auth` routes for the OAuth callbacks and sessions.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
